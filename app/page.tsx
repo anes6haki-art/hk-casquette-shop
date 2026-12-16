@@ -35,7 +35,11 @@ export default async function Home() {
   const bestSellerProducts = getBestSellerProducts(products, bestSellerSettings);
 
   return (
-    <CartProvider products={products} shippingRates={shippingRates}>
+    <CartProvider
+      products={products}
+      shippingRates={shippingRates}
+      stopDeskCommuneKeys={bestSellerSettings.stopDeskCommuneKeys}
+    >
     <main className="shop-home">
       <header className="shop-header">
         <Link className="shop-brand" href="/" aria-label="متجر إتش كيه للقبعات، الصفحة الرئيسية">

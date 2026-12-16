@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { getStorefrontProduct } from "@/lib/products";
 import { getShippingRatesForCheckout } from "@/lib/orders";
 import { getProductTitleAr } from "@/lib/store-data";
+import { getStorefrontSettings } from "@/lib/storefront-settings";
 import ProductDirectCheckout from "./product-direct-checkout";
 
 export const instant = false;
@@ -11,9 +12,10 @@ export const instant = false;
 export default async function ProductPage({ params }: PageProps<"/products/[id]">) {
   await connection();
   const { id } = await params;
-  const [product, shippingRates] = await Promise.all([
+  const [product, shippingRates, storefrontSettings] = await Promise.all([
     getStorefrontProduct(id),
     getShippingRatesForCheckout(),
+    getStorefrontSettings(),
   ]);
   if (!product) notFound();
 
@@ -31,7 +33,11 @@ export default async function ProductPage({ params }: PageProps<"/products/[id]"
         <Link href="/">الرئيسية</Link><span>/</span><span>{getProductTitleAr(product.title)}</span>
       </nav>
 
-      <ProductDirectCheckout product={product} shippingRates={shippingRates} />
+      <ProductDirectCheckout
+        product={product}
+        shippingRates={shippingRates}
+        stopDeskCommuneKeys={storefrontSettings.stopDeskCommuneKeys}
+      />
 
       <footer className="shop-footer">
         <Link className="shop-brand" href="/"><span className="shop-brand-mark">HK</span><span>متجر إتش كيه للقبعات</span></Link>

@@ -11,6 +11,7 @@ import {
 } from "@/lib/order-duplicate";
 import { normalizeAlgerianPhoneNumber } from "@/lib/order-phone";
 import { getStorefrontProduct } from "@/lib/products";
+import { getStorefrontSettings } from "@/lib/storefront-settings";
 import {
   isOrderStatus,
   isDeliveryType,
@@ -124,6 +125,12 @@ export async function createOrder(input: NewOrder, confirmationToken?: string) {
   }
   if (!isCommuneForWilaya(input.wilaya, commune)) {
     throw new Error("يرجى اختيار بلدية تابعة لهذه الولاية.");
+  }
+  if (input.deliveryType === "DESK") {
+    const settings = await getStorefrontSettings();
+    if (!settings.stopDeskCommuneKeys.includes(`${input.wilaya}|${commune}`)) {
+      throw new Error("التوصيل إلى المكتب غير متاح في هذه البلدية. اختاروا التوصيل إلى المنزل.");
+    }
   }
   let totalQuantity = 0;
   const requestedItems = input.items.map((item) => {

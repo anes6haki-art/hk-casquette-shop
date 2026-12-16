@@ -66,6 +66,7 @@ export default function BestSellersManager({
         bestSellerTitle: title,
         bestSellerSubtitle: subtitle,
         bestSellerImage: image,
+        stopDeskCommuneKeys: settings.stopDeskCommuneKeys,
       });
       if (result.error) {
         setError(result.error);

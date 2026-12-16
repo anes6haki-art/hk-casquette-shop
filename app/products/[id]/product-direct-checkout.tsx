@@ -13,9 +13,11 @@ function formatPrice(amount: number) {
 export default function ProductDirectCheckout({
   product,
   shippingRates,
+  stopDeskCommuneKeys,
 }: {
   product: ProductDto;
   shippingRates: ShippingRateDto[];
+  stopDeskCommuneKeys: string[];
 }) {
   const [selectedVariantIndex, setSelectedVariantIndex] = useState(0);
   const [packSize, setPackSize] = useState(1);
@@ -69,6 +71,7 @@ export default function ProductDirectCheckout({
         <OrderForm
           product={product}
           shippingRates={shippingRates}
+          stopDeskCommuneKeys={stopDeskCommuneKeys}
           packSize={packSize}
           packItems={packItems}
         />

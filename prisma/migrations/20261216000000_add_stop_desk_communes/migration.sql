@@ -1,0 +1,1 @@
+ALTER TABLE "StorefrontSettings" ADD COLUMN "stopDeskCommuneKeys" TEXT;

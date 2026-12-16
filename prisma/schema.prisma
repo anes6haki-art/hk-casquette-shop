@@ -61,6 +61,7 @@ model StorefrontSettings {
   bestSellerTitle      String @default("أفضل المبيعات")
   bestSellerSubtitle   String @default("اختياراتنا المميزة لكم")
   bestSellerImage      String @default("")
+  stopDeskCommuneKeys  String?
 }
 
 model ProductVariant {

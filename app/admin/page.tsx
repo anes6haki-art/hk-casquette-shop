@@ -79,6 +79,7 @@ export default async function AdminDashboardPage() {
         <nav className="admin-header-links" aria-label="التنقل في الإدارة">
           <Link href="/admin" aria-current="page">الطلبات والتوصيل</Link>
           <Link href="/admin/products">المنتجات</Link>
+          <Link href="/admin/stop-desk">بلديات Stop Desk</Link>
         </nav>
         <div className="admin-header-right">
           <span className="admin-access"><span /> مساحة الإدارة</span>

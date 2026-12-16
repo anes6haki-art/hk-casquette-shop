@@ -50,11 +50,13 @@ type OrderConfirmation = {
 export default function OrderForm({
   product,
   shippingRates,
+  stopDeskCommuneKeys,
   packSize,
   packItems,
 }: {
   product: ProductDto;
   shippingRates: ShippingRateDto[];
+  stopDeskCommuneKeys: string[];
   packSize: number;
   packItems: { color: string; size: string }[];
 }) {
@@ -72,6 +74,7 @@ export default function OrderForm({
   const wilayaCode = selectedWilayaCode ? Number(selectedWilayaCode) : null;
   const wilaya = wilayaCode === null ? "" : WILAYAS[wilayaCode - 1] ?? "";
   const selectedShippingRate = shippingRates.find((rate) => rate.wilaya === wilaya);
+  const isStopDeskAvailable = stopDeskCommuneKeys.includes(`${wilaya}|${commune}`);
   const shippingFee = selectedShippingRate
     ? deliveryType === "HOME" ? selectedShippingRate.homePrice : selectedShippingRate.deskPrice
     : SHIPPING_FEE;
@@ -84,6 +87,7 @@ export default function OrderForm({
     const code = normalizeWilayaCode(event.currentTarget.value);
     setSelectedWilayaCode(code ? String(code) : "");
     setCommune("");
+    setDeliveryType("HOME");
     setSubmissionError(null);
     setDuplicatePrompt(null);
     setLimitReached(false);
@@ -309,7 +313,13 @@ export default function OrderForm({
             <select
               name="commune"
               value={commune}
-              onChange={(event) => setCommune(event.currentTarget.value)}
+              onChange={(event) => {
+                const nextCommune = event.currentTarget.value;
+                setCommune(nextCommune);
+                if (!stopDeskCommuneKeys.includes(`${wilaya}|${nextCommune}`)) {
+                  setDeliveryType("HOME");
+                }
+              }}
               required
               disabled={!selectedWilayaCode || availableCommunes.length === 0}
             >
@@ -328,12 +338,19 @@ export default function OrderForm({
           <select
             name="deliveryType"
             value={deliveryType}
-            onChange={(event) => setDeliveryType(event.currentTarget.value === "DESK" ? "DESK" : "HOME")}
+            onChange={(event) => setDeliveryType(
+              event.currentTarget.value === "DESK" && isStopDeskAvailable ? "DESK" : "HOME",
+            )}
           >
             <option value="HOME">إلى المنزل</option>
-            <option value="DESK">إلى المكتب</option>
+            <option value="DESK" disabled={!isStopDeskAvailable}>إلى المكتب</option>
           </select>
         </label>
+        {commune && !isStopDeskAvailable && (
+          <p className="stop-desk-availability-note" role="status">
+            التوصيل إلى المكتب متوفر فقط في مقر الولاية (Centre-ville). يتوفر لبلديتك التوصيل إلى المنزل فقط.
+          </p>
+        )}
 
         <label className="field">
           <span>ملاحظات إضافية (اختياري)</span>

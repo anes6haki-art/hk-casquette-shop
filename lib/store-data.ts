@@ -134,6 +134,28 @@ export const COMMUNES_BY_WILAYA_CODE: Record<string, readonly string[]> = Object
   WILAYAS.map((wilaya, index) => [String(index + 1), COMMUNES_BY_WILAYA[wilaya] ?? []]),
 );
 
+const STOP_DESK_CENTRE_COMMUNES: Record<string, string> = {
+  Alger: "Alger Centre",
+  "Béjaïa": "Béjaia",
+  Tamanrasset: "Tamenghasset",
+  "Sidi Bel Abbès": "Sidi Bel Abbes",
+  "Boumerdès": "Boumerdes",
+  "Naâma": "Naama",
+  "Béni Abbès": "Beni Abbès",
+  "El M’Ghair": "El Meghaier",
+  "El Meniaa": "El Meniaâ",
+};
+
+export function getStopDeskChefLieu(wilaya: string) {
+  const centre = STOP_DESK_CENTRE_COMMUNES[wilaya] ?? wilaya;
+  return COMMUNES_BY_WILAYA[wilaya]?.includes(centre) ? centre : "";
+}
+
+export const DEFAULT_STOP_DESK_COMMUNE_KEYS = WILAYAS.flatMap((wilaya) => {
+  const commune = getStopDeskChefLieu(wilaya);
+  return commune ? [`${wilaya}|${commune}`] : [];
+});
+
 export function isCommuneForWilaya(wilaya: string, commune: string) {
   return COMMUNES_BY_WILAYA[wilaya]?.includes(commune) ?? false;
 }

@@ -18,6 +18,7 @@ export default async function AdminProductsPage() {
     bestSellerTitle: "أفضل المبيعات",
     bestSellerSubtitle: "اختياراتنا المميزة لكم",
     bestSellerImage: "",
+    stopDeskCommuneKeys: [],
   };
   let productsError = false;
   let settingsError = false;
@@ -46,6 +47,7 @@ export default async function AdminProductsPage() {
           <Link href="/admin">الطلبات والتوصيل</Link>
           <Link href="#best-sellers">أفضل المبيعات</Link>
           <Link href="/admin/products" aria-current="page">المنتجات</Link>
+          <Link href="/admin/stop-desk">بلديات Stop Desk</Link>
         </nav>
         <Link className="admin-logout-button" href="/admin">العودة إلى لوحة التحكم</Link>
       </header>

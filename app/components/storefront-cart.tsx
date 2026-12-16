@@ -109,10 +109,12 @@ function formatPrice(amount: number) {
 export function CartProvider({
   products,
   shippingRates,
+  stopDeskCommuneKeys,
   children,
 }: {
   products: ProductDto[];
   shippingRates: ShippingRateDto[];
+  stopDeskCommuneKeys: string[];
   children: ReactNode;
 }) {
   const [items, setItems] = useState<CartItem[]>([]);
@@ -151,6 +153,7 @@ export function CartProvider({
       {isOpen && (
         <CartDrawer
           shippingRates={shippingRates}
+          stopDeskCommuneKeys={stopDeskCommuneKeys}
           onClose={() => setIsOpen(false)}
           onClear={() => setItems([])}
         />
@@ -212,10 +215,12 @@ export function AddToCartButton({ product }: { product: ProductDto }) {
 
 function CartDrawer({
   shippingRates,
+  stopDeskCommuneKeys,
   onClose,
   onClear,
 }: {
   shippingRates: ShippingRateDto[];
+  stopDeskCommuneKeys: string[];
   onClose: () => void;
   onClear: () => void;
 }) {
@@ -252,6 +257,7 @@ function CartDrawer({
     );
   });
   const communes = wilayaCode ? COMMUNES_BY_WILAYA_CODE[wilayaCode] ?? [] : [];
+  const isStopDeskAvailable = stopDeskCommuneKeys.includes(`${wilaya}|${commune}`);
 
   function changeItem(id: number, color: string, size: string) {
     setDuplicatePrompt(null);
@@ -563,6 +569,7 @@ function CartDrawer({
                   onChange={(event) => {
                     setWilayaCode(event.currentTarget.value);
                     setCommune("");
+                    setDeliveryType("HOME");
                   }}
                   required
                 >
@@ -578,7 +585,13 @@ function CartDrawer({
                 <span>البلدية</span>
                 <select
                   value={commune}
-                  onChange={(event) => setCommune(event.currentTarget.value)}
+                  onChange={(event) => {
+                    const nextCommune = event.currentTarget.value;
+                    setCommune(nextCommune);
+                    if (!stopDeskCommuneKeys.includes(`${wilaya}|${nextCommune}`)) {
+                      setDeliveryType("HOME");
+                    }
+                  }}
                   disabled={!wilayaCode || communes.length === 0}
                   required
                 >
@@ -589,11 +602,21 @@ function CartDrawer({
             </div>
             <label>
               <span>طريقة التوصيل</span>
-              <select value={deliveryType} onChange={(event) => setDeliveryType(event.currentTarget.value === "DESK" ? "DESK" : "HOME")}>
+              <select
+                value={deliveryType}
+                onChange={(event) => setDeliveryType(
+                  event.currentTarget.value === "DESK" && isStopDeskAvailable ? "DESK" : "HOME",
+                )}
+              >
                 <option value="HOME">إلى المنزل</option>
-                <option value="DESK">إلى المكتب</option>
+                <option value="DESK" disabled={!isStopDeskAvailable}>إلى المكتب</option>
               </select>
             </label>
+            {commune && !isStopDeskAvailable && (
+              <p className="stop-desk-availability-note" role="status">
+                التوصيل إلى المكتب متوفر فقط في مقر الولاية (Centre-ville). يتوفر لبلديتك التوصيل إلى المنزل فقط.
+              </p>
+            )}
             <label>
               <span>ملاحظات إضافية (اختياري)</span>
               <textarea name="notes" maxLength={1000} rows={3} />

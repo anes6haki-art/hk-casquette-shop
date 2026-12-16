@@ -2,13 +2,18 @@ import "server-only";
 
 import { hasAdminSession } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
-import type { ProductDto } from "@/lib/store-data";
+import {
+  DEFAULT_STOP_DESK_COMMUNE_KEYS,
+  isCommuneForWilaya,
+  type ProductDto,
+} from "@/lib/store-data";
 
 export type StorefrontSettingsDto = {
   bestSellerProductIds: string[];
   bestSellerTitle: string;
   bestSellerSubtitle: string;
   bestSellerImage: string;
+  stopDeskCommuneKeys: string[];
 };
 
 const DEFAULT_SETTINGS: StorefrontSettingsDto = {
@@ -16,6 +21,7 @@ const DEFAULT_SETTINGS: StorefrontSettingsDto = {
   bestSellerTitle: "أفضل المبيعات",
   bestSellerSubtitle: "اختياراتنا المميزة لكم",
   bestSellerImage: "",
+  stopDeskCommuneKeys: [...DEFAULT_STOP_DESK_COMMUNE_KEYS],
 };
 
 function toSettingsDto(settings: {
@@ -23,6 +29,7 @@ function toSettingsDto(settings: {
   bestSellerTitle: string;
   bestSellerSubtitle: string;
   bestSellerImage: string;
+  stopDeskCommuneKeys: string | null;
 } | null): StorefrontSettingsDto {
   if (!settings) return DEFAULT_SETTINGS;
 
@@ -30,13 +37,30 @@ function toSettingsDto(settings: {
   if (!Array.isArray(parsedIds) || !parsedIds.every((id) => typeof id === "string")) {
     throw new Error("Storefront best seller settings contain invalid product IDs.");
   }
+  const parsedStopDeskKeys: unknown = settings.stopDeskCommuneKeys === null
+    ? DEFAULT_STOP_DESK_COMMUNE_KEYS
+    : JSON.parse(settings.stopDeskCommuneKeys);
+  if (
+    !Array.isArray(parsedStopDeskKeys)
+    || !parsedStopDeskKeys.every(isValidStopDeskCommuneKey)
+  ) {
+    throw new Error("Storefront stop desk settings contain invalid commune keys.");
+  }
 
   return {
     bestSellerProductIds: [...new Set(parsedIds)],
     bestSellerTitle: settings.bestSellerTitle,
     bestSellerSubtitle: settings.bestSellerSubtitle,
     bestSellerImage: settings.bestSellerImage,
+    stopDeskCommuneKeys: [...new Set(parsedStopDeskKeys)],
   };
+}
+
+function isValidStopDeskCommuneKey(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  const separator = value.indexOf("|");
+  if (separator <= 0 || value.indexOf("|", separator + 1) !== -1) return false;
+  return isCommuneForWilaya(value.slice(0, separator), value.slice(separator + 1));
 }
 
 export async function getStorefrontSettings(): Promise<StorefrontSettingsDto> {
@@ -47,6 +71,7 @@ export async function getStorefrontSettings(): Promise<StorefrontSettingsDto> {
       bestSellerTitle: true,
       bestSellerSubtitle: true,
       bestSellerImage: true,
+      stopDeskCommuneKeys: true,
     },
   });
   return toSettingsDto(settings);
@@ -69,6 +94,8 @@ export async function updateStorefrontSettings(input: StorefrontSettingsDto) {
     || !Array.isArray(input.bestSellerProductIds)
     || input.bestSellerProductIds.length > 8
     || !input.bestSellerProductIds.every((id) => typeof id === "string" && id.length > 0 && id.length <= 100)
+    || !Array.isArray(input.stopDeskCommuneKeys)
+    || !input.stopDeskCommuneKeys.every(isValidStopDeskCommuneKey)
   ) {
     throw new Error("اختاروا 8 منتجات مميزة كحد أقصى.");
   }
@@ -113,12 +140,34 @@ export async function updateStorefrontSettings(input: StorefrontSettingsDto) {
       bestSellerTitle: title,
       bestSellerSubtitle: subtitle,
       bestSellerImage: image,
+      stopDeskCommuneKeys: JSON.stringify([...new Set(input.stopDeskCommuneKeys)]),
     },
     update: {
       bestSellerProductIds: JSON.stringify(productIds),
       bestSellerTitle: title,
       bestSellerSubtitle: subtitle,
       bestSellerImage: image,
+      stopDeskCommuneKeys: JSON.stringify([...new Set(input.stopDeskCommuneKeys)]),
     },
+  });
+}
+
+export async function updateStopDeskCommunes(input: unknown) {
+  if (!(await hasAdminSession())) {
+    throw new Error("غير مصرح بتعديل إعدادات التوصيل إلى المكتب.");
+  }
+  if (
+    !Array.isArray(input)
+    || input.length > 2000
+    || !input.every(isValidStopDeskCommuneKey)
+  ) {
+    throw new Error("قائمة بلديات Stop Desk غير صالحة.");
+  }
+
+  const stopDeskCommuneKeys = JSON.stringify([...new Set(input)]);
+  await prisma.storefrontSettings.upsert({
+    where: { id: 1 },
+    create: { id: 1, stopDeskCommuneKeys },
+    update: { stopDeskCommuneKeys },
   });
 }
