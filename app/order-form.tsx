@@ -9,6 +9,7 @@ import {
   DELIVERY_LABELS,
   COMMUNES_BY_WILAYA_CODE as communesData,
   getCommuneLabelAr,
+  getStopDeskCommunesForWilaya,
   getOfferPackPrice,
   getProductTitleAr,
   getWilayaLabelAr,
@@ -75,6 +76,7 @@ export default function OrderForm({
   const wilaya = wilayaCode === null ? "" : WILAYAS[wilayaCode - 1] ?? "";
   const selectedShippingRate = shippingRates.find((rate) => rate.wilaya === wilaya);
   const isStopDeskAvailable = stopDeskCommuneKeys.includes(`${wilaya}|${commune}`);
+  const availableStopDeskCommunes = getStopDeskCommunesForWilaya(wilaya, stopDeskCommuneKeys);
   const shippingFee = selectedShippingRate
     ? deliveryType === "HOME" ? selectedShippingRate.homePrice : selectedShippingRate.deskPrice
     : SHIPPING_FEE;
@@ -348,7 +350,9 @@ export default function OrderForm({
         </label>
         {commune && !isStopDeskAvailable && (
           <p className="stop-desk-availability-note" role="status">
-            التوصيل إلى المكتب متوفر فقط في مقر الولاية (Centre-ville). يتوفر لبلديتك التوصيل إلى المنزل فقط.
+            {availableStopDeskCommunes.length > 0
+              ? `التوصيل إلى المكتب متوفر في بلديات هذه الولاية: ${availableStopDeskCommunes.map((name) => getCommuneLabelAr(name, wilaya)).join("، ")}.`
+              : "لا يوجد مكتب Stop Desk مفعّل لهذه الولاية حالياً، يتوفر التوصيل إلى المنزل فقط."}
           </p>
         )}
 

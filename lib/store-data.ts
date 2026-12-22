@@ -160,6 +160,18 @@ export function isCommuneForWilaya(wilaya: string, commune: string) {
   return COMMUNES_BY_WILAYA[wilaya]?.includes(commune) ?? false;
 }
 
+export function getStopDeskCommunesForWilaya(
+  wilaya: string,
+  communeKeys: readonly string[],
+) {
+  const prefix = `${wilaya}|`;
+  return communeKeys.flatMap((key) => {
+    if (!key.startsWith(prefix)) return [];
+    const commune = key.slice(prefix.length);
+    return isCommuneForWilaya(wilaya, commune) ? [commune] : [];
+  });
+}
+
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 export type NewOrder = {

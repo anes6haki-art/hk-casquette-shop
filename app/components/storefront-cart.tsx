@@ -18,6 +18,7 @@ import {
   DELIVERY_LABELS,
   getCommuneLabelAr,
   getColorLabelAr,
+  getStopDeskCommunesForWilaya,
   getProductTitleAr,
   getWilayaLabelAr,
   ORDER_SIZES,
@@ -258,6 +259,7 @@ function CartDrawer({
   });
   const communes = wilayaCode ? COMMUNES_BY_WILAYA_CODE[wilayaCode] ?? [] : [];
   const isStopDeskAvailable = stopDeskCommuneKeys.includes(`${wilaya}|${commune}`);
+  const availableStopDeskCommunes = getStopDeskCommunesForWilaya(wilaya, stopDeskCommuneKeys);
 
   function changeItem(id: number, color: string, size: string) {
     setDuplicatePrompt(null);
@@ -614,7 +616,9 @@ function CartDrawer({
             </label>
             {commune && !isStopDeskAvailable && (
               <p className="stop-desk-availability-note" role="status">
-                التوصيل إلى المكتب متوفر فقط في مقر الولاية (Centre-ville). يتوفر لبلديتك التوصيل إلى المنزل فقط.
+                {availableStopDeskCommunes.length > 0
+                  ? `التوصيل إلى المكتب متوفر في بلديات هذه الولاية: ${availableStopDeskCommunes.map((name) => getCommuneLabelAr(name, wilaya)).join("، ")}.`
+                  : "لا يوجد مكتب Stop Desk مفعّل لهذه الولاية حالياً، يتوفر التوصيل إلى المنزل فقط."}
               </p>
             )}
             <label>
